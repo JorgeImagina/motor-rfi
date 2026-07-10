@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motor RFI - Smok Mx</title>
+    <style>
+        body { font-family: monospace; background: #000; color: #0f0; padding: 20px; }
+        .data-box { border: 1px solid #0f0; padding: 10px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1 id="status">Cargando Motor...</h1>
+    
+    <div class="data-box">
+        <p>Resonancia: <span id="res-val">0.000000</span></p>
+        <p>Puntos procesados: <span id="count-val">0</span></p>
+    </div>
+
+    <script type="module">
+        import init, { RfiCloud } from './radial_fractal_imagina_mx.js';
+
+        async function start() {
+            try {
+                // 1. Inicializar WASM
+                await init();
+                
+                // 2. Instanciar el motor
+                const cloud = new RfiCloud();
+                
+                // 3. Añadir datos de prueba (Simulando una firma aritmética)
+                cloud.add_point(1.5, 2.5, 3.5, 0.0, 0.0, 0.0, 10.0, 16);
+                cloud.add_point(-2.1, 1.2, 0.5, 0.0, 0.0, 0.0, 10.0, 16);
+                
+                // 4. Calcular resonancia
+                cloud.compute_resonance();
+                
+                // 5. Actualizar interfaz
+                document.getElementById('status').innerText = "Motor RFI: Operativo";
+                document.getElementById('res-val').innerText = cloud.resonance_base.toFixed(6);
+                document.getElementById('count-val').innerText = cloud.count_points();
+                
+                console.log("Motor RFI listo. Resonancia:", cloud.resonance_base);
+            } catch (err) {
+                document.getElementById('status').innerText = "Error en el Motor: " + err;
+                console.error(err);
+            }
+        }
+        
+        start();
+    </script>
+</body>
+</html>
